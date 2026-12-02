@@ -1,39 +1,125 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>GCP Services - gcp-service-catalog Home</title>
-    <link rel="stylesheet" href="style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCP Service Catalog — Google Cloud services and APIs</title>
     <meta name="description" content="Browse and explore the {{.TotalServices}} Google Cloud Platform (GCP) services with search and domain browsing.">
+    {{template "head_assets" .}}
 </head>
 <body>
-    <!-- Top Navigation -->
-    <div class="navbar">
-        <a href="index.html" class="active">gcp-service-catalog</a>
-        <a href="services.html">Services</a>
-        <a href="bydomain.html">By Domain</a>
-        <span>|</span>
-        <a href="apis.html">APIs</a>
-    </div>
-    <main>
-        <section class="home">
-            <h1>Welcome to gcp-service-catalog</h1>
-            <p>
-                <strong>gcp-service-catalog</strong> is a tool to browse and explore Google Cloud Platform services.
-                Use the navigation above to view all services or browse by domain.
-            </p>
-            <p>
-                Explore the <strong>{{.TotalServices}}</strong> <a href="services.html">Services</a> directly allowing you to search or <a href="bydomain.html">By Domain</a> to identify the primary domain segment.
-            </p>
-            <p>
-                For most Google-specific APIs, visit <a href="./domain/domain-googleapis.com.html">Services in the "googleapis.com" Domain</a>.
-            </p>
-            <p>
-                Google provides {{.TotalApis}} <a href="apis.html">APIs</a> for developers to interact with Google services.
-            </p>
+    {{template "header" .}}
+
+    <main class="page" id="main">
+        <section class="home-hero" aria-labelledby="hero-heading">
+            <div class="home-hero__copy">
+                <h1 id="hero-heading">Browse Google Cloud services and APIs.</h1>
+                <p class="uvy-lead">Explore discovered Google Cloud Platform service URLs, filter services by domain segment, and inspect entries from the Google API Discovery directory.</p>
+
+                <div class="uvy-actions home-actions">
+                    <a href="services.html" class="uvy-button uvy-button--primary">Browse services</a>
+                    <a href="domain/domain-googleapis.com.html" class="uvy-button">Explore googleapis.com</a>
+                </div>
+
+                <p class="home-examples">
+                    <span class="uvy-label">Quick links:</span>
+                    <a href="service/bigquery.googleapis.com.html">bigquery.googleapis.com</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="service/iam.googleapis.com.html">iam.googleapis.com</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="domain/domain-googleapis.com.html">googleapis.com</a>
+                </p>
+            </div>
+
+            <aside class="uvy-panel home-snapshot" aria-labelledby="snapshot-heading">
+                <div class="uvy-panel__header">
+                    <h2 id="snapshot-heading">Catalog snapshot</h2>
+                    <span class="uvy-status uvy-status--ok">Updated daily</span>
+                </div>
+
+                <div class="home-snapshot__metrics">
+                    <a class="home-snapshot__metric" href="services.html">
+                        <span class="home-snapshot__label with-icon">
+                            <svg class="icon icon-small icon-accent" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-server"></use></svg>
+                            GCP services
+                        </span>
+                        <span class="home-snapshot__value">{{.TotalServices | formatNumber}}</span>
+                    </a>
+                    <a class="home-snapshot__metric" href="apis.html">
+                        <span class="home-snapshot__label with-icon">
+                            <svg class="icon icon-small icon-accent" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-terminal-2"></use></svg>
+                            Discovery APIs
+                        </span>
+                        <span class="home-snapshot__value">{{.TotalApis | formatNumber}}</span>
+                    </a>
+                </div>
+
+                <dl class="uvy-kv home-snapshot__kv">
+                    <div>
+                        <dt>Domains</dt>
+                        <dd class="num"><a href="bydomain.html">{{.TotalDomains | formatNumber}}</a></dd>
+                    </div>
+                    <div>
+                        <dt>googleapis.com services</dt>
+                        <dd class="num"><a href="domain/domain-googleapis.com.html">{{.GoogleapisCount | formatNumber}}</a></dd>
+                    </div>
+                    <div>
+                        <dt>Preferred API versions</dt>
+                        <dd class="num">{{.PreferredApisCount | formatNumber}}</dd>
+                    </div>
+                    <div>
+                        <dt>Data source</dt>
+                        <dd><a href="https://github.com/UnitVectorY-Labs/gcp-service-catalog/actions/workflows/gcp-service-catalog-crawl.yml">GCP Service Usage crawl</a></dd>
+                    </div>
+                </dl>
+            </aside>
         </section>
+
+        <section class="home-section" aria-labelledby="workflows-heading">
+            <h2 id="workflows-heading" class="uvy-label home-section__label">Explore the catalog</h2>
+            <div class="home-workflows">
+                <a class="home-workflow" href="services.html">
+                    <div class="home-workflow__title with-icon">
+                        <svg class="icon icon-accent" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-server"></use></svg>
+                        <span>Services</span>
+                    </div>
+                    <p>Search the complete list of discovered GCP service names and titles, then open any service to inspect its domain and documentation summary.</p>
+                    <span class="home-workflow__cta with-icon">
+                        <span>Browse {{.TotalServices | formatNumber}} services</span>
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-chevron-right"></use></svg>
+                    </span>
+                </a>
+                <a class="home-workflow" href="bydomain.html">
+                    <div class="home-workflow__title with-icon">
+                        <svg class="icon icon-accent" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-world"></use></svg>
+                        <span>By domain</span>
+                    </div>
+                    <p>Group services by their primary domain segment to separate core <code>googleapis.com</code> endpoints from partner and marketplace domains.</p>
+                    <span class="home-workflow__cta with-icon">
+                        <span>Browse {{.TotalDomains | formatNumber}} domains</span>
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-chevron-right"></use></svg>
+                    </span>
+                </a>
+                <a class="home-workflow" href="apis.html">
+                    <div class="home-workflow__title with-icon">
+                        <svg class="icon icon-accent" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-terminal-2"></use></svg>
+                        <span>APIs</span>
+                    </div>
+                    <p>Inspect Google API Discovery directory entries with version tags, preferred-version indicators, documentation links, and REST discovery URLs.</p>
+                    <span class="home-workflow__cta with-icon">
+                        <span>Browse {{.TotalApis | formatNumber}} APIs</span>
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-chevron-right"></use></svg>
+                    </span>
+                </a>
+            </div>
+        </section>
+
+        <div class="uvy-alert home-disclaimer">
+            <svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-info-circle"></use></svg>
+            <div><strong>Independent catalog:</strong> Maintained by UnitVectorY-Labs and not affiliated with or endorsed by Google.</div>
+        </div>
     </main>
-    {{template "footer"}}
+
+    {{template "footer" .}}
 </body>
 </html>

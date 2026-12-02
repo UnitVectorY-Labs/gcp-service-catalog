@@ -1,67 +1,101 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>GCP Services - {{.Domain}} Services - gcp-service-catalog</title>
-    <link rel="stylesheet" href="../style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Domain}} — GCP Service Catalog</title>
     <meta name="description" content="List of Google Cloud Platform services in the '{{.Domain}}' domain.">
-    <script>
-      // Search filtering for services in a specific domain.
-      function filterDomainServices() {
-          var input = document.getElementById('searchInput');
-          var filter = input.value.toLowerCase();
-          var table = document.getElementById('domainServicesTable');
-          var tr = table.getElementsByTagName('tr');
-          for (var i = 1; i < tr.length; i++) {
-              var tds = tr[i].getElementsByTagName('td');
-              var show = false;
-              for (var j = 0; j < tds.length; j++) {
-                  if (tds[j].innerText.toLowerCase().indexOf(filter) > -1) {
-                      show = true;
-                      break;
-                  }
-              }
-              tr[i].style.display = show ? "" : "none";
-          }
-      }
-    </script>
+    {{template "head_assets" .}}
 </head>
 <body>
-    <!-- Top Navigation -->
-    <div class="navbar">
-        <a href="../index.html">gcp-service-catalog</a>
-        <a href="../services.html">Services</a>
-        <a href="../bydomain.html">By Domain</a>
-        <a href="domain-{{.Domain | urlquery}}.html" class="active">{{.Domain}}</a>
-        <span>|</span>
-        <a href="../apis.html">APIs</a>
-    </div>
-    <main>
-        <section class="domain-detail">
-            <h1>Services in the "{{.Domain}}" Domain</h1>
-            <div class="search-container">
-                <input type="text" id="searchInput" onkeyup="filterDomainServices()" placeholder="Search services in this domain...">
-                <span class="search-icon">&#128269;</span>
+    {{template "header" .}}
+
+    <main class="page" id="main">
+        <nav class="uvy-breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="../index.html">home</a></li>
+                <li><a href="../bydomain.html">by domain</a></li>
+                <li aria-current="page">{{.Domain}}</li>
+            </ol>
+        </nav>
+
+        <div class="uvy-page-header">
+            <div>
+                <h1 class="service-id">{{.Domain}}</h1>
+                <p class="uvy-lead">Google Cloud Platform services published under the <code>{{.Domain}}</code> domain.</p>
             </div>
-            <table id="domainServicesTable">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Title</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{range .Services}}
-                    <tr>
-                        <td><a href="../service/{{.FileName}}.html">{{.Name}}</a></td>
-                        <td>{{.Title}}</td>
-                    </tr>
-                    {{end}}
-                </tbody>
-            </table>
+        </div>
+
+        <section class="uvy-panel" aria-labelledby="domain-services-heading">
+            <div class="uvy-panel__header">
+                <h2 id="domain-services-heading" class="with-icon">
+                    <svg class="icon icon-small icon-accent" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-world"></use></svg>
+                    Services in domain
+                </h2>
+                <span id="domainServicesCount" class="uvy-count" role="status">{{len .Services | formatNumber}} {{if eq (len .Services) 1}}service{{else}}services{{end}}</span>
+            </div>
+
+            <div class="uvy-toolbar" style="margin-top:0">
+                <div class="uvy-field">
+                    <label for="searchInput">Filter services</label>
+                    <input type="search" id="searchInput" class="uvy-input--mono" placeholder="Service name or title" oninput="filterDomainServices()" onkeyup="filterDomainServices()">
+                </div>
+                <button type="button" id="clearFilter" onclick="clearFilters()">Clear</button>
+            </div>
+
+            <div class="table-wrap" role="region" aria-label="Services in {{.Domain}}" tabindex="0">
+                <table class="uvy-table--interactive uvy-table--compact catalog-table" id="domainServicesTable">
+                    <caption class="sr-only">Services in the {{.Domain}} domain</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-id">Service name</th>
+                            <th scope="col">Title</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .Services}}
+                        <tr class="service-row">
+                            <td class="col-id"><a href="../service/{{.FileName}}.html">{{.Name}}</a></td>
+                            <td>{{.Title}}</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="domainServicesEmpty" class="uvy-empty" style="margin-top:var(--uvy-space-4)" hidden>
+                <strong>No services match</strong>
+                <p>Adjust your search query or clear the filter to view all services in this domain.</p>
+            </div>
         </section>
     </main>
-    {{template "footer"}}
+
+    {{template "footer" .}}
+
+    <script>
+        function filterDomainServices() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.trim().toLowerCase();
+            const rows = document.querySelectorAll('#domainServicesTable tbody .service-row');
+            let visible = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const show = !filter || text.includes(filter);
+                row.hidden = !show;
+                if (show) visible++;
+            });
+
+            document.getElementById('domainServicesCount').textContent = visible.toLocaleString() + (visible === 1 ? ' service' : ' services');
+            document.getElementById('domainServicesEmpty').hidden = visible > 0;
+        }
+
+        function clearFilters() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            filterDomainServices();
+            input.focus();
+        }
+    </script>
 </body>
 </html>
