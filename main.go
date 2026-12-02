@@ -26,7 +26,9 @@ type Service struct {
 	Documentation string `json:"documentation,omitempty"`
 	Domain        string `json:"domain,omitempty"`
 	// FileName is not saved in JSON; it is computed for linking pages.
-	FileName string `json:"-"`
+	FileName   string `json:"-"`
+	PathPrefix string `json:"-"`
+	ActiveNav  string `json:"-"`
 }
 
 // DirectoryList represents the main structure containing the API directory information.
@@ -51,7 +53,9 @@ type APIEntry struct {
 	Title             string   `json:"title"`
 	Version           string   `json:"version"`
 	// FileName is not saved in JSON; it is computed for linking pages.
-	FileName string `json:"-"`
+	FileName   string `json:"-"`
+	PathPrefix string `json:"-"`
+	ActiveNav  string `json:"-"`
 }
 
 // Icons represents the icon URLs for an API.
@@ -362,14 +366,24 @@ func generateHTML() error {
 		return fmt.Errorf("failed to create api directory: %v", err)
 	}
 
-	// Copy style.css to the output directory.
-	if err := copyFile("assets/style.css", filepath.Join(htmlDir, "style.css")); err != nil {
-		log.Fatalf("Error copying style.css: %v", err)
+	// Copy static assets to the output directory.
+	staticAssets := []string{
+		"style.css",
+		"uvy.css",
+		"uvy.js",
+		"uvy-standalone-mark-light.svg",
+		"uvy-standalone-mark-dark.svg",
+	}
+	for _, asset := range staticAssets {
+		if err := copyFile(filepath.Join("assets", asset), filepath.Join(htmlDir, asset)); err != nil {
+			return fmt.Errorf("failed to copy %s: %v", asset, err)
+		}
 	}
 
-	// Create a template function map with the urlSafe function
+	// Create a template function map with helper functions.
 	funcMap := template.FuncMap{
-		"urlize": urlSafe,
+		"urlize":       urlSafe,
+		"formatNumber": formatNumber,
 	}
 
 	// Parse all external templates with the function map.
@@ -378,15 +392,33 @@ func generateHTML() error {
 		return fmt.Errorf("failed to parse templates: %v", err)
 	}
 
+	// Compute summary statistics for the home page.
+	preferredApisCount := 0
+	for _, api := range directory.Items {
+		if api.Preferred {
+			preferredApisCount++
+		}
+	}
+
 	// -----------------------------------
 	// 1. Generate Home Page (index.html)
 	// -----------------------------------
 	homeData := struct {
-		TotalServices int
-		TotalApis     int
+		TotalServices      int
+		TotalDomains       int
+		TotalApis          int
+		GoogleapisCount    int
+		PreferredApisCount int
+		PathPrefix         string
+		ActiveNav          string
 	}{
-		TotalServices: len(services),
-		TotalApis:     len(directory.Items),
+		TotalServices:      len(services),
+		TotalDomains:       len(domains),
+		TotalApis:          len(directory.Items),
+		GoogleapisCount:    len(domainMap["googleapis.com"]),
+		PreferredApisCount: preferredApisCount,
+		PathPrefix:         "",
+		ActiveNav:          "",
 	}
 	homeFile := filepath.Join(htmlDir, "index.html")
 	homeOut, err := os.Create(homeFile)
@@ -403,9 +435,13 @@ func generateHTML() error {
 	// 2. Generate "Services" Page (services.html)
 	// -----------------------------------
 	servicesData := struct {
-		Services []Service
+		Services   []Service
+		PathPrefix string
+		ActiveNav  string
 	}{
-		Services: services,
+		Services:   services,
+		PathPrefix: "",
+		ActiveNav:  "services",
 	}
 	servicesFile := filepath.Join(htmlDir, "services.html")
 	svcOut, err := os.Create(servicesFile)
@@ -437,9 +473,13 @@ func generateHTML() error {
 		})
 	}
 	byDomainData := struct {
-		Domains []DomainSummary
+		Domains    []DomainSummary
+		PathPrefix string
+		ActiveNav  string
 	}{
-		Domains: domainSummaries,
+		Domains:    domainSummaries,
+		PathPrefix: "",
+		ActiveNav:  "domains",
 	}
 	byDomainFile := filepath.Join(htmlDir, "bydomain.html")
 	byDomainOut, err := os.Create(byDomainFile)
@@ -457,11 +497,15 @@ func generateHTML() error {
 	// -----------------------------------
 	for _, domain := range domains {
 		domainData := struct {
-			Domain   string
-			Services []Service
+			Domain     string
+			Services   []Service
+			PathPrefix string
+			ActiveNav  string
 		}{
-			Domain:   domain,
-			Services: domainMap[domain],
+			Domain:     domain,
+			Services:   domainMap[domain],
+			PathPrefix: "../",
+			ActiveNav:  "domains",
 		}
 		domainFileName := fmt.Sprintf("domain-%s.html", urlSafe(domain))
 		domainFilePath := filepath.Join(domainDir, domainFileName)
@@ -483,6 +527,8 @@ func generateHTML() error {
 	// 5. Generate Service Detail Pages (in the service folder)
 	// -----------------------------------
 	for _, svc := range services {
+		svc.PathPrefix = "../"
+		svc.ActiveNav = "services"
 		serviceFileName := fmt.Sprintf("%s.html", svc.FileName)
 		serviceFilePath := filepath.Join(serviceDir, serviceFileName)
 		f, err := os.Create(serviceFilePath)
@@ -504,9 +550,13 @@ func generateHTML() error {
 	// -----------------------------------
 	// Generate the APIs page
 	apisData := struct {
-		Services []APIEntry
+		Services   []APIEntry
+		PathPrefix string
+		ActiveNav  string
 	}{
-		Services: directory.Items,
+		Services:   directory.Items,
+		PathPrefix: "",
+		ActiveNav:  "apis",
 	}
 	apisFile := filepath.Join(htmlDir, "apis.html")
 	apisOut, err := os.Create(apisFile)
@@ -529,6 +579,8 @@ func generateHTML() error {
 	// -----------------------------------
 	// Generate individual API pages for each API in the directory file placing it in the "api" html folder
 	for _, api := range directory.Items {
+		api.PathPrefix = "../"
+		api.ActiveNav = "apis"
 		// Create a safe filename by replacing the colon with underscore in the ID
 		safeID := strings.ReplaceAll(api.ID, ":", "_")
 
@@ -569,6 +621,35 @@ func urlSafe(s string) string {
 	s = strings.ReplaceAll(s, " ", "-")
 	s = strings.ReplaceAll(s, ":", "_")
 	return strings.ToLower(s)
+}
+
+// formatNumber formats an integer with comma thousands separators.
+func formatNumber(n int) string {
+	sign := ""
+	if n < 0 {
+		sign = "-"
+		n = -n
+	}
+	s := fmt.Sprintf("%d", n)
+	if len(s) <= 3 {
+		return sign + s
+	}
+	var out strings.Builder
+	out.WriteString(sign)
+	rem := len(s) % 3
+	if rem > 0 {
+		out.WriteString(s[:rem])
+		if len(s) > rem {
+			out.WriteByte(',')
+		}
+	}
+	for i := rem; i < len(s); i += 3 {
+		if i > rem {
+			out.WriteByte(',')
+		}
+		out.WriteString(s[i : i+3])
+	}
+	return out.String()
 }
 
 // copyFile copies a file from source to destination.

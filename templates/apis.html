@@ -1,76 +1,107 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>GCP APIs - All APIs - gcp-service-catalog</title>
-    <link rel="stylesheet" href="style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Complete list of Google Cloud Platform (GCP) apis. Search and browse all available GCP APIs.">
-    <script>
-        let debounceTimeout;
-  
-        // Simple search filtering for the all-services table.
-        function filterServices() {
-            var input = document.getElementById('searchInput');
-            var filter = input.value.toLowerCase();
-            var table = document.getElementById('servicesTable');
-            var tr = table.getElementsByTagName('tr');
-            for (var i = 1; i < tr.length; i++) {
-                var tds = tr[i].getElementsByTagName('td');
-                var show = false;
-                for (var j = 0; j < tds.length; j++) {
-                    if (tds[j].innerText.toLowerCase().indexOf(filter) > -1) {
-                        show = true;
-                        break;
-                    }
-                }
-                tr[i].style.display = show ? "" : "none";
-            }
-        }
-  
-        // Debounced function to limit filtering during rapid input.
-        function debounceFilterServices() {
-            clearTimeout(debounceTimeout);
-            debounceTimeout = setTimeout(filterServices, 500);
-        }
-      </script>
+    <title>APIs — GCP Service Catalog</title>
+    <meta name="description" content="Complete list of Google Cloud Platform (GCP) APIs. Search and browse all available GCP APIs.">
+    {{template "head_assets" .}}
 </head>
 <body>
-    <!-- Top Navigation -->
-    <div class="navbar">
-        <a href="index.html">gcp-service-catalog</a>
-        <a href="services.html">Services</a>
-        <a href="bydomain.html">By Domain</a>
-        <span>|</span>
-        <a href="apis.html" class="active">APIs</a>
-    </div>
-    <main>
-        <section class="services">
-            <h1>All Google Cloud APIs</h1>
-            <div class="search-container">
-                <input type="text" id="searchInput" oninput="debounceFilterServices()" placeholder="Search for APIs by ID or title...">
-                <span class="search-icon">&#128269;</span>
+    {{template "header" .}}
+
+    <main class="page" id="main">
+        <div class="uvy-page-header">
+            <div>
+                <h1 class="page-title-with-icon">
+                    <svg class="icon icon-large icon-accent" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-terminal-2"></use></svg>
+                    <span>All Google Cloud APIs</span>
+                </h1>
+                <p class="uvy-lead">Browse entries from the Google API Discovery directory. Non-preferred API versions are highlighted for quick identification.</p>
             </div>
-            <table id="servicesTable">
-                <thead>
-                    <tr>
-                        <th>Title</th>
-                        <th>Version</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{range .Services}}
-                    <tr class="{{if not .Preferred}}non-preferred{{end}}">
-                        <td><a href="api/{{.ID | urlize}}.html">{{.Title}}</a></td>
-                        <td>{{.Version}}</td>
-                        <td>{{.Description}}</td>
-                    </tr>
-                    {{end}}
-                </tbody>
-            </table>
+        </div>
+
+        <section class="uvy-panel" aria-labelledby="apis-heading">
+            <div class="uvy-panel__header">
+                <h2 id="apis-heading">API directory</h2>
+                <span id="apisCount" class="uvy-count" role="status">{{len .Services | formatNumber}} APIs</span>
+            </div>
+
+            <div class="uvy-toolbar" style="margin-top:0">
+                <div class="uvy-field">
+                    <label for="searchInput">Filter APIs</label>
+                    <input type="search" id="searchInput" class="uvy-input--mono" placeholder="Title, version, or description" oninput="debounceFilterApis()">
+                </div>
+                <button type="button" id="clearFilter" onclick="clearFilters()">Clear</button>
+            </div>
+
+            <div class="table-wrap" role="region" aria-label="Google Cloud APIs" tabindex="0">
+                <table class="uvy-table--interactive uvy-table--compact api-table" id="servicesTable">
+                    <caption class="sr-only">Google API Discovery directory entries</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-title">Title</th>
+                            <th scope="col" class="col-version">Version</th>
+                            <th scope="col">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .Services}}
+                        <tr class="api-row{{if not .Preferred}} non-preferred{{end}}">
+                            <td class="col-title">
+                                <div class="api-title-wrap">
+                                    <a href="api/{{.ID | urlize}}.html">{{.Title}}</a>{{if not .Preferred}} <span class="uvy-status uvy-status--warn">Non-preferred</span>{{end}}
+                                </div>
+                            </td>
+                            <td class="col-version"><span class="uvy-badge">{{.Version}}</span></td>
+                            <td>{{.Description}}</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="apisEmpty" class="uvy-empty" style="margin-top:var(--uvy-space-4)" hidden>
+                <strong>No APIs match</strong>
+                <p>Adjust your search query or clear the filter to view all APIs.</p>
+            </div>
         </section>
     </main>
-    {{template "footer"}}
+
+    {{template "footer" .}}
+
+    <script>
+        let debounceTimeout;
+
+        function filterApis() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.trim().toLowerCase();
+            const rows = document.querySelectorAll('#servicesTable tbody .api-row');
+            let visible = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const show = !filter || text.includes(filter);
+                row.hidden = !show;
+                if (show) visible++;
+            });
+
+            document.getElementById('apisCount').textContent = visible.toLocaleString() + (visible === 1 ? ' API' : ' APIs');
+            document.getElementById('apisEmpty').hidden = visible > 0;
+        }
+
+        function debounceFilterApis() {
+            clearTimeout(debounceTimeout);
+            debounceTimeout = setTimeout(filterApis, 250);
+        }
+
+        function clearFilters() {
+            clearTimeout(debounceTimeout);
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            filterApis();
+            input.focus();
+        }
+    </script>
 </body>
 </html>

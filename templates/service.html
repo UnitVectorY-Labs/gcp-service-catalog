@@ -1,30 +1,74 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>GCP Services - {{.Name}} - gcp-service-catalog</title>
-    <link rel="stylesheet" href="../style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Name}} — GCP Service Catalog</title>
     <meta name="description" content="The '{{.Title}}' Google Cloud Platform (GCP) service.">
+    {{template "head_assets" .}}
 </head>
 <body>
-    <!-- Top Navigation -->
-    <div class="navbar">
-        <a href="../index.html">gcp-service-catalog</a>
-        <a href="../services.html">Services</a>
-        <a href="../bydomain.html">By Domain</a>
-        <span>|</span>
-        <a href="../apis.html">APIs</a>
-    </div>
-    <main>
-        <section class="service-detail">
-            <h1>{{.Title}}</h1>
-            <p><strong>Service Name:</strong> {{.Name}}</p>
-            {{if .Documentation}}
-            <p><strong>Documentation Summary:</strong> {{.Documentation}}</p>
-            {{end}}
+    {{template "header" .}}
+
+    <main class="page" id="main">
+        <nav class="uvy-breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="../index.html">home</a></li>
+                <li><a href="../services.html">services</a></li>
+                {{if .Domain}}<li><a href="../domain/domain-{{.Domain | urlize}}.html">{{.Domain}}</a></li>{{end}}
+                <li aria-current="page">{{.Name}}</li>
+            </ol>
+        </nav>
+
+        <div class="uvy-page-header">
+            <div>
+                <h1 class="service-id"><span id="service-name">{{.Name}}</span></h1>
+                {{if .Title}}<p class="uvy-lead">{{.Title}}</p>{{end}}
+            </div>
+            <div class="uvy-actions">
+                <button type="button" class="uvy-button uvy-copy" data-copy-target="service-name" data-copy-status="copy-status" aria-label="Copy service name">
+                    <span data-copy class="with-icon">
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-copy"></use></svg>
+                        Copy name
+                    </span>
+                    <span data-copied class="with-icon">
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-check"></use></svg>
+                        Copied
+                    </span>
+                </button>
+                <span id="copy-status" class="sr-only" role="status"></span>
+            </div>
+        </div>
+
+        <section class="uvy-panel" aria-labelledby="service-details-heading">
+            <div class="uvy-panel__header">
+                <h2 id="service-details-heading" class="with-icon">
+                    <svg class="icon icon-small icon-accent" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-server"></use></svg>
+                    Service details
+                </h2>
+                {{if .Domain}}<span class="uvy-badge">{{.Domain}}</span>{{end}}
+            </div>
+            <dl class="uvy-kv" style="margin-bottom:0">
+                <div>
+                    <dt>Title</dt>
+                    <dd>{{if .Title}}{{.Title}}{{else}}<span class="uvy-unknown">Not specified</span>{{end}}</dd>
+                </div>
+                <div>
+                    <dt>Service name</dt>
+                    <dd><code class="service-id">{{.Name}}</code></dd>
+                </div>
+                <div>
+                    <dt>Domain</dt>
+                    <dd>{{if .Domain}}<a href="../domain/domain-{{.Domain | urlize}}.html" class="service-id">{{.Domain}}</a>{{else}}<span class="uvy-unknown">Not specified</span>{{end}}</dd>
+                </div>
+                <div>
+                    <dt>Documentation summary</dt>
+                    <dd>{{if .Documentation}}{{.Documentation}}{{else}}<span class="uvy-unknown">No documentation summary provided.</span>{{end}}</dd>
+                </div>
+            </dl>
         </section>
     </main>
-    {{template "footer"}}
+
+    {{template "footer" .}}
 </body>
 </html>

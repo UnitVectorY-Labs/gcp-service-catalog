@@ -1,36 +1,108 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>GCP APIs - {{.Title}} - gcp-service-catalog</title>
-    <link rel="stylesheet" href="../style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} ({{.Version}}) — GCP Service Catalog</title>
     <meta name="description" content="Details for the {{.Title}} API in the Google Cloud Platform (GCP).">
+    {{template "head_assets" .}}
 </head>
 <body>
-    <!-- Top Navigation -->
-    <div class="navbar">
-        <a href="../index.html">gcp-service-catalog</a>
-        <a href="../services.html">Services</a>
-        <a href="../bydomain.html">By Domain</a>
-        <span>|</span>
-        <a href="../apis.html">APIs</a>
-    </div>
-    <main>
-        <section class="api-detail">
-            <h1>{{.Title}} <span class="version">{{.Version}}</span></h1>
-            
-            <div class="api-metadata">
-                <p><strong>ID:</strong> {{.ID}}</p>
-                <p><strong>Name:</strong> {{.Name}}</p>
-                <p><strong>Version:</strong> {{.Version}}</p>
-                <p><strong>Preferred Version:</strong> {{if .Preferred}}Yes{{else}}No{{end}}</p>
-                <p><strong>Description:</strong> {{.Description}}</p>
-                <p><strong>Documentation:</strong> <a href="{{.DocumentationLink}}" target="_blank">{{.DocumentationLink}}</a></p>
-                <p><strong>Discovery URL:</strong> <a href="{{.DiscoveryRestURL}}" target="_blank">{{.DiscoveryRestURL}}</a></p>
+    {{template "header" .}}
+
+    <main class="page" id="main">
+        <nav class="uvy-breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="../index.html">home</a></li>
+                <li><a href="../apis.html">apis</a></li>
+                <li aria-current="page">{{.ID}}</li>
+            </ol>
+        </nav>
+
+        <div class="uvy-page-header">
+            <div>
+                <h1>{{.Title}}</h1>
+                <p class="uvy-lead"><code id="api-id" class="service-id">{{.ID}}</code></p>
             </div>
+            <div class="uvy-actions">
+                {{if .Preferred}}
+                <span class="uvy-status uvy-status--ok">Preferred</span>
+                {{else}}
+                <span class="uvy-status uvy-status--warn">Non-preferred</span>
+                {{end}}
+                <button type="button" class="uvy-button uvy-copy" data-copy-target="api-id" data-copy-status="copy-status" aria-label="Copy API identifier">
+                    <span data-copy class="with-icon">
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-copy"></use></svg>
+                        Copy ID
+                    </span>
+                    <span data-copied class="with-icon">
+                        <svg class="icon icon-small" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-check"></use></svg>
+                        Copied
+                    </span>
+                </button>
+                <span id="copy-status" class="sr-only" role="status"></span>
+            </div>
+        </div>
+
+        <section class="uvy-panel" aria-labelledby="api-details-heading">
+            <div class="uvy-panel__header">
+                <h2 id="api-details-heading" class="with-icon">
+                    <svg class="icon icon-small icon-accent" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#tabler-terminal-2"></use></svg>
+                    API details
+                </h2>
+                <span class="uvy-badge">{{.Version}}</span>
+            </div>
+            <dl class="uvy-kv" style="margin-bottom:0">
+                <div>
+                    <dt>ID</dt>
+                    <dd><code class="service-id">{{.ID}}</code></dd>
+                </div>
+                <div>
+                    <dt>Name</dt>
+                    <dd><code class="service-id">{{.Name}}</code></dd>
+                </div>
+                <div>
+                    <dt>Version</dt>
+                    <dd><span class="uvy-badge">{{.Version}}</span></dd>
+                </div>
+                <div>
+                    <dt>Preferred version</dt>
+                    <dd>
+                        {{if .Preferred}}
+                        <span class="uvy-status uvy-status--ok">Yes</span>
+                        {{else}}
+                        <span class="uvy-status uvy-status--warn">No</span>
+                        {{end}}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Description</dt>
+                    <dd>{{if .Description}}{{.Description}}{{else}}<span class="uvy-unknown">No description provided.</span>{{end}}</dd>
+                </div>
+                <div>
+                    <dt>Documentation</dt>
+                    <dd>
+                        {{if .DocumentationLink}}
+                        <a href="{{.DocumentationLink}}" target="_blank" rel="noopener noreferrer" class="external-url">{{.DocumentationLink}}</a>
+                        {{else}}
+                        <span class="uvy-unknown">Not provided</span>
+                        {{end}}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Discovery URL</dt>
+                    <dd>
+                        {{if .DiscoveryRestURL}}
+                        <a href="{{.DiscoveryRestURL}}" target="_blank" rel="noopener noreferrer" class="external-url">{{.DiscoveryRestURL}}</a>
+                        {{else}}
+                        <span class="uvy-unknown">Not provided</span>
+                        {{end}}
+                    </dd>
+                </div>
+            </dl>
         </section>
     </main>
-    {{template "footer"}}
+
+    {{template "footer" .}}
 </body>
 </html>
